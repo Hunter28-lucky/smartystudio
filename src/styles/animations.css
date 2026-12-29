@@ -1,0 +1,960 @@
+/* ==========================================================================
+   SMARTY STYLO — Editorial Motion & Rendering Performance Layer
+   All spatial animations strictly use compositor properties (transform,
+   opacity, clip-path) and respect prefers-reduced-motion.
+   ========================================================================== */
+
+html {
+  scroll-padding-top: calc(var(--header-height-mobile) + 12px);
+}
+
+@media (min-width: 960px) {
+  html {
+    scroll-padding-top: calc(var(--header-height-desktop) + 16px);
+  }
+}
+
+/* Ensure <picture> wrappers fill their aspect-ratio frames cleanly */
+.product-card__media > a > picture,
+.category-card__media > picture,
+.promo-card > picture,
+.pdp__gallery > picture,
+.pdp__thumb > picture {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.pdp__thumb > picture > img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Crisp frosted backing on wishlist buttons so heart pops on any photo */
+.product-card__wish,
+.pdp__gallery-wish {
+  background: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: var(--radius-round);
+  transition:
+    transform 180ms var(--ease-spring),
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.product-card__wish:hover,
+.pdp__gallery-wish:hover {
+  background: rgb(255 255 255 / 0.94);
+}
+
+/* Give mobile hero headline crisp breathing room beside the strap */
+@media (max-width: 767px) {
+  .hero__title {
+    font-size: clamp(1.32rem, 0.72rem + 2.8vw, 1.95rem);
+  }
+}
+
+/* ==========================================================================
+   1. CONTENT-VISIBILITY FOR BELOW-THE-FOLD SECTIONS (rendering boost)
+   ========================================================================== */
+.deferred-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+.site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
+/* ==========================================================================
+   2. VIEW TRANSITIONS (Shared-Element Card -> PDP Morph)
+   ========================================================================== */
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+::view-transition-old(root) {
+  animation: vt-fade-out 180ms var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-fade-in 280ms var(--ease-editorial) both;
+}
+
+::view-transition-group(product-hero) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-editorial);
+}
+
+::view-transition-old(product-hero),
+::view-transition-new(product-hero) {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Keep sticky header stable during page morphs */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* ==========================================================================
+   3. STICKY HEADER ELEVATION + SCROLL PROGRESS HAIRLINE
+   ========================================================================== */
+.site-header {
+  background: rgb(255 255 255 / 0.96);
+  transition:
+    background-color 260ms var(--ease-out),
+    border-color 260ms var(--ease-out),
+    box-shadow 260ms var(--ease-out);
+}
+
+.site-header.is-scrolled {
+  background: rgb(255 255 255 / 0.86);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-block-end-color: rgb(0 0 0 / 0.08);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.06);
+}
+
+/* Thin signal-orange progress rail along bottom edge of header */
+.scroll-progress {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 2px;
+  background: linear-gradient(90deg, var(--color-orange-hero), var(--color-orange-cta));
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll-progress, 0));
+  pointer-events: none;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes grow-scroll-rail {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress {
+      transform: scaleX(0);
+      animation: grow-scroll-rail auto linear both;
+      animation-timeline: scroll(block root);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress {
+    display: none;
+  }
+}
+
+/* Header nav link animated underline */
+@media (min-width: 960px) {
+  .site-header__nav-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 2px;
+    background: var(--color-black);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 240ms var(--ease-editorial);
+  }
+
+  .site-header__nav-link:hover {
+    opacity: 1;
+  }
+
+  .site-header__nav-link:hover::after,
+  .site-header__nav-link[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Bag count pop when an item is added */
+@keyframes bag-pop {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.bag-btn--bump .bag-btn__count-desktop,
+.bag-btn--bump .bag-btn__badge-mobile,
+.bag-btn--bump .icon-btn {
+  display: inline-flex;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bag-btn--bump {
+    animation: bag-pop 380ms var(--ease-spring);
+  }
+}
+
+/* Brand star micro-spin on hover */
+.wordmark__star {
+  transition: transform 380ms var(--ease-editorial);
+}
+
+a:hover > .wordmark .wordmark__star,
+.wordmark:hover .wordmark__star {
+  transform: translate(1px, -2px) rotate(90deg) scale(1.12);
+}
+
+/* ==========================================================================
+   4. HERO EDITORIAL ENTRANCE, SLIDE TRANSITION & SCROLL PARALLAX
+   Never hide LCP image at opacity:0 — transform settle keeps LCP instant!
+   ========================================================================== */
+@keyframes hero-img-settle {
+  from {
+    transform: scale(1.045);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-text-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes hero-cta-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-slide-in-next {
+  from {
+    opacity: 0.35;
+    transform: translateX(26px) scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes hero-slide-in-prev {
+  from {
+    opacity: 0.35;
+    transform: translateX(-26px) scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.hero {
+  transition: background-color 420ms var(--ease-editorial);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__img {
+    animation: hero-img-settle 820ms var(--ease-editorial) both;
+  }
+
+  .hero__img--next {
+    animation: hero-slide-in-next 520ms var(--ease-editorial) both;
+  }
+
+  .hero__img--prev {
+    animation: hero-slide-in-prev 520ms var(--ease-editorial) both;
+  }
+
+  .hero__eyebrow {
+    animation: hero-cta-rise 460ms var(--ease-editorial) 40ms both;
+  }
+
+  .hero__title {
+    animation: hero-text-rise 600ms var(--ease-editorial) 90ms both;
+  }
+
+  .hero__cta {
+    animation: hero-cta-rise 500ms var(--ease-editorial) 200ms both;
+  }
+
+  /* Subtle scroll-linked parallax drift on hero background */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes hero-parallax-drift {
+      from {
+        transform: translateY(0) scale(1);
+      }
+      to {
+        transform: translateY(14%) scale(1.05);
+      }
+    }
+
+    .hero {
+      view-timeline: --hero-tl block;
+    }
+
+    .hero > picture {
+      animation: hero-parallax-drift linear both;
+      animation-timeline: --hero-tl;
+      animation-range: exit-crossing 0% exit 100%;
+    }
+  }
+}
+
+/* Subtle concentric pulse on Drop 01 interactive hotspots */
+@keyframes hotspot-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  75%,
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.hero__hotspot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-round);
+  border: 1.5px solid var(--color-white);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__hotspot::before {
+    animation: hotspot-ping 2.2s var(--ease-out) infinite;
+  }
+
+  .hero__hotspot[aria-expanded='true']::before {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+.hero__hotspot-card {
+  transition:
+    opacity 200ms var(--ease-editorial),
+    transform 220ms var(--ease-editorial);
+}
+
+@starting-style {
+  .hero__hotspot-card {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Hero editorial slide indicator rail (hide below 960px so hotspot never collides) */
+.hero__counter {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  background: rgb(10 10 10 / 0.84);
+  color: var(--color-white);
+  padding: 0 11px;
+  block-size: 34px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(8px);
+}
+
+@media (min-width: 960px) {
+  .hero__counter {
+    display: inline-flex;
+  }
+}
+
+.hero__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hero__seg {
+  position: relative;
+  inline-size: 14px;
+  block-size: 2px;
+  background: rgb(255 255 255 / 0.3);
+  transition: inline-size 280ms var(--ease-editorial), background-color 220ms ease;
+}
+
+.hero__seg::before {
+  content: '';
+  position: absolute;
+  inset: -10px -2px;
+}
+
+.hero__seg--active {
+  inline-size: 24px;
+  background: var(--color-orange-hero);
+}
+
+.hero__nav-btn:active {
+  transform: scale(0.93);
+}
+
+/* ==========================================================================
+   5. EDITORIAL DROP MARQUEE TICKER (with pause control for WCAG 2.2.2)
+   ========================================================================== */
+.marquee {
+  display: flex;
+  align-items: center;
+  background: var(--color-ink);
+  color: var(--color-white);
+  block-size: 34px;
+  overflow: clip;
+  position: relative;
+  border-block-end: 1px solid #1d1d1d;
+}
+
+.marquee__viewport {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: clip;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 95%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 95%, transparent 100%);
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+}
+
+.marquee__group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline-end: 24px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #f4f4f4;
+}
+
+.marquee__star {
+  color: var(--color-orange-hero);
+  flex-shrink: 0;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee__track {
+    animation: marquee-scroll 28s linear infinite;
+  }
+
+  .marquee:hover .marquee__track,
+  .marquee:focus-within .marquee__track,
+  .marquee--paused .marquee__track {
+    animation-play-state: paused;
+  }
+}
+
+.marquee__toggle {
+  flex-shrink: 0;
+  inline-size: 34px;
+  block-size: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-ink);
+  color: #bdbdbd;
+  border-inline-start: 1px solid #252525;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.marquee__toggle:hover {
+  color: var(--color-white);
+  background: #1a1a1a;
+}
+
+/* ==========================================================================
+   6. PREMIUM BUTTON SHEEN & TACTILE MICRO-INTERACTIONS
+   ========================================================================== */
+.hero__cta,
+.cta-btn--orange,
+.cta-btn--black {
+  position: relative;
+  overflow: clip;
+}
+
+.hero__cta::after,
+.cta-btn--orange::after,
+.cta-btn--black::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgb(255 255 255 / 0.24) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__cta:hover::after,
+  .cta-btn--orange:hover::after,
+  .cta-btn--black:hover::after {
+    transform: translateX(120%);
+    transition: transform 620ms var(--ease-editorial);
+  }
+}
+
+.hero__cta:active,
+.cta-btn:active,
+.chip:active,
+.size-btn:active,
+.product-card__add:active {
+  transform: scale(0.975);
+}
+
+/* Diagonal arrow slide micro-interaction */
+.hero__cta svg,
+.view-all-link svg,
+.category-card__arrow svg,
+.promo-card__link svg {
+  transition: transform 220ms var(--ease-editorial);
+}
+
+.hero__cta:hover svg,
+.view-all-link:hover svg,
+.category-card:hover .category-card__arrow svg,
+.promo-card:hover .promo-card__link svg {
+  transform: translate(2.5px, -2.5px);
+}
+
+/* Category & Product Card smooth hover polish */
+.category-card__media img,
+.product-card__img,
+.promo-card__img {
+  transition: transform 520ms var(--ease-editorial);
+}
+
+.category-card:hover .category-card__media img,
+.product-card:hover .product-card__img {
+  transform: scale(1.045);
+}
+
+.product-card__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.12), transparent 40%);
+  opacity: 0;
+  transition: opacity 280ms var(--ease-out);
+  pointer-events: none;
+}
+
+.product-card:hover .product-card__media::after {
+  opacity: 1;
+}
+
+/* Wishlist heart pop */
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.32);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .product-card__wish[aria-pressed='true'] svg,
+  .pdp__gallery-wish[aria-pressed='true'] svg {
+    animation: heart-pop 340ms var(--ease-spring);
+  }
+}
+
+/* Quick-add button pop & check spin */
+@keyframes added-pop {
+  0% {
+    transform: scale(0.84);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .product-card__add--added {
+    animation: added-pop 300ms var(--ease-spring);
+  }
+}
+
+/* Subtle dual promo banner scroll parallax */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes promo-img-drift {
+      from {
+        transform: scale(1.06) translateY(-4%);
+      }
+      to {
+        transform: scale(1.06) translateY(4%);
+      }
+    }
+
+    .promo-card {
+      view-timeline: --promo-tl block;
+    }
+
+    .promo-card__img {
+      animation: promo-img-drift linear both;
+      animation-timeline: --promo-tl;
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+
+/* Swatch & Size tactile transition */
+.swatch {
+  transition: border-color 180ms ease, transform 200ms var(--ease-spring);
+}
+
+.swatch:hover {
+  transform: scale(1.08);
+}
+
+.swatch--active {
+  transform: scale(1.05);
+}
+
+/* PDP gallery photo cross-fade on swatch/thumb switch */
+@keyframes gallery-fade-in {
+  from {
+    opacity: 0.4;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pdp__gallery-img--swap {
+    animation: gallery-fade-in 320ms var(--ease-editorial) both;
+  }
+}
+
+/* ==========================================================================
+   7. STAGGERED ENTRANCE & SCROLL-REVEAL (safe — never hides above-the-fold)
+   ========================================================================== */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Category row sits right near the fold: ultra-snappy immediate stagger */
+  .category-card {
+    animation: reveal-up 400ms var(--ease-editorial) both;
+    animation-delay: calc(var(--i, 0) * 35ms + 40ms);
+  }
+
+  /* Scroll-reveal items observed via IntersectionObserver */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 560ms var(--ease-editorial),
+      transform 620ms var(--ease-editorial);
+    transition-delay: calc(var(--i, 0) * 55ms);
+  }
+
+  [data-reveal='visible'] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Crisp stagger on PLP grid when switching chips/routes */
+  .plp-stagger-item {
+    animation: reveal-up 440ms var(--ease-editorial) both;
+    animation-delay: calc(min(var(--i, 0), 8) * 42ms);
+  }
+}
+
+/* ==========================================================================
+   8. NATIVE <dialog> TOP-LAYER OPEN & EXIT ANIMATIONS
+   Includes [data-closing] fallback for Firefox/Safari
+   ========================================================================== */
+.sheet-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 240ms;
+  transition-timing-function: var(--ease-editorial);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-dialog {
+    transform: translateY(14px) scale(0.975);
+  }
+}
+
+:is(.sheet-dialog[open]):where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(14px) scale(0.975);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(4px);
+
+    @starting-style {
+      background-color: rgb(0 0 0 / 0);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+
+.sheet-dialog::backdrop,
+.nav-drawer::backdrop {
+  background-color: rgb(0 0 0 / 0);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 260ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+.nav-drawer {
+  transition-property: display, overlay;
+  transition-duration: 260ms;
+  transition-behavior: allow-discrete;
+}
+
+.sheet-dialog[data-closing] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-dialog[data-closing] {
+    transform: translateY(14px) scale(0.975);
+  }
+}
+
+.nav-drawer .nav-drawer__panel,
+.nav-drawer[open][data-closing] .nav-drawer__panel {
+  transform: translateX(-100%);
+  transition: transform 280ms var(--ease-editorial);
+}
+
+:is(.nav-drawer[open]):where(:not([data-closing])) {
+  .nav-drawer__panel {
+    transform: translateX(0);
+
+    @starting-style {
+      transform: translateX(-100%);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(4px);
+
+    @starting-style {
+      background-color: rgb(0 0 0 / 0);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-dialog,
+  .nav-drawer,
+  .nav-drawer .nav-drawer__panel {
+    transition-duration: 120ms;
+  }
+}
+
+/* Search dropdown crisp entrance */
+.search-dropdown {
+  transform-origin: top right;
+  transition: opacity 180ms var(--ease-editorial), transform 180ms var(--ease-editorial);
+}
+
+@starting-style {
+  .search-dropdown {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+/* ==========================================================================
+   9. TOAST NOTIFICATION & ORDER CONFIRMATION CHECK DRAW
+   ========================================================================== */
+.toast {
+  transition: opacity 220ms var(--ease-editorial), transform 260ms var(--ease-editorial);
+}
+
+@starting-style {
+  .toast {
+    opacity: 0;
+    transform: translateX(-50%) translateY(16px) scale(0.96);
+  }
+}
+
+@keyframes check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-12deg);
+  }
+  70% {
+    transform: scale(1.1) rotate(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .order-confirm-icon {
+    animation: check-pop 520ms var(--ease-spring) both;
+  }
+}
+
+/* Footer link subtle slide */
+.site-footer__link {
+  transition: color 160ms ease, transform 200ms var(--ease-editorial);
+}
+
+.site-footer__link:hover {
+  transform: translateX(3px);
+}
+
+/* Route Suspense subtle skeleton bar (never flashes awkwardly) */
+.route-fallback {
+  min-block-size: 62dvh;
+  display: grid;
+  place-items: center;
+}
+
+.route-fallback__bar {
+  inline-size: 92px;
+  block-size: 3px;
+  background: var(--color-border-light);
+  overflow: clip;
+  position: relative;
+}
+
+.route-fallback__bar::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 40%;
+  background: var(--color-orange-cta);
+  animation: route-loading 780ms ease-in-out infinite alternate;
+}
+
+@keyframes route-loading {
+  from {
+    transform: translateX(-20%);
+  }
+  to {
+    transform: translateX(170%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-fallback__bar::after {
+    animation-duration: 2.4s;
+  }
+}

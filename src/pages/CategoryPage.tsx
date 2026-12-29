@@ -7,6 +7,7 @@ import {
   getProductsByCategory,
 } from '../data/catalog';
 import { ProductCard } from '../components/ProductCard';
+import { closeDialogSmoothly } from '../lib/transitions';
 
 interface CategoryPageProps {
   category: CategorySlug;
@@ -45,7 +46,9 @@ export function CategoryPage({ category }: CategoryPageProps) {
     <main className="plp">
       <div className="container">
         <div className="plp__header">
-          <h1 className="plp__title">{meta.title}</h1>
+          <h1 className="plp__title" tabIndex={-1}>
+            {meta.title}
+          </h1>
           <p className="plp__count tabular">
             {filtered.length} {filtered.length === 1 ? 'item' : 'items'}
           </p>
@@ -120,13 +123,18 @@ export function CategoryPage({ category }: CategoryPageProps) {
             </button>
           </div>
         ) : (
-          <div className="product-grid">
-            {filtered.map((product) => (
+          <div
+            className="product-grid"
+            key={`${category}-${activeChip}-${sortBy}-${onlyBestSellers}`}
+          >
+            {filtered.map((product, idx) => (
               <ProductCard
                 key={product.id}
                 product={product}
                 variant="grid"
                 showQuickAdd={false}
+                index={idx}
+                className="plp-stagger-item"
               />
             ))}
           </div>
@@ -138,8 +146,13 @@ export function CategoryPage({ category }: CategoryPageProps) {
         ref={filterDialogRef}
         className="sheet-dialog"
         aria-labelledby="filter-dialog-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          void closeDialogSmoothly(filterDialogRef.current);
+        }}
         onClick={(e) => {
-          if (e.target === filterDialogRef.current) filterDialogRef.current.close();
+          if (e.target === filterDialogRef.current)
+            void closeDialogSmoothly(filterDialogRef.current);
         }}
       >
         <div className="sheet-dialog__header">
@@ -150,15 +163,26 @@ export function CategoryPage({ category }: CategoryPageProps) {
             type="button"
             className="icon-btn"
             aria-label="Close filters"
-            onClick={() => filterDialogRef.current?.close()}
+            onClick={() => void closeDialogSmoothly(filterDialogRef.current)}
           >
             <X size={20} />
           </button>
         </div>
 
-        <div className="sheet-dialog__body" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div
+          className="sheet-dialog__body"
+          style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
+        >
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBlockEnd: 8, fontSize: 14, fontWeight: 700 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                marginBlockEnd: 8,
+                fontSize: 14,
+                fontWeight: 700,
+              }}
+            >
               <label htmlFor="price-range">Max price</label>
               <span className="tabular">{formatINR(maxPrice)}</span>
             </div>
@@ -172,13 +196,30 @@ export function CategoryPage({ category }: CategoryPageProps) {
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               style={{ inlineSize: '100%', accentColor: '#fd5202' }}
             />
-            <div className="tabular" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#666' }}>
+            <div
+              className="tabular"
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: 12,
+                color: '#666',
+              }}
+            >
               <span>₹300</span>
               <span>₹3,000</span>
             </div>
           </div>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
             <input
               type="checkbox"
               checked={onlyBestSellers}
@@ -188,7 +229,14 @@ export function CategoryPage({ category }: CategoryPageProps) {
             <span>Best sellers only</span>
           </label>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBlockStart: 6 }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 10,
+              marginBlockStart: 6,
+            }}
+          >
             <button
               type="button"
               className="chip"
@@ -203,7 +251,7 @@ export function CategoryPage({ category }: CategoryPageProps) {
             <button
               type="button"
               className="chip chip--active"
-              onClick={() => filterDialogRef.current?.close()}
+              onClick={() => void closeDialogSmoothly(filterDialogRef.current)}
             >
               Show {filtered.length}
             </button>

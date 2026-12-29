@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ChevronLeft,
@@ -12,6 +12,8 @@ import {
 import { BrandMark } from './BrandMark';
 import { formatINR, getProductBySlug, NAV_LINKS, PRODUCTS } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
+import { getThumbSrc } from '../lib/media';
+import { closeDialogSmoothly, prefetchRoute } from '../lib/transitions';
 
 export function Header() {
   const location = useLocation();
@@ -21,10 +23,62 @@ export function Header() {
 
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [bagBump, setBagBump] = useState(false);
 
+  const prevBagCount = useRef(bagCount);
+  const headerRef = useRef<HTMLElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLDialogElement>(null);
   const searchDialogRef = useRef<HTMLDialogElement>(null);
   const wishDialogRef = useRef<HTMLDialogElement>(null);
+
+  // Scroll state (glass elevation) + scroll-progress fallback for browsers
+  // lacking native CSS animation-timeline: scroll()
+  useEffect(() => {
+    const supportsScrollTimeline =
+      typeof window !== 'undefined' &&
+      Boolean(window.CSS?.supports?.('animation-timeline', 'scroll()'));
+
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      setScrolled(y > 20);
+      if (!supportsScrollTimeline && progressRef.current) {
+        const scrollable =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const pct = scrollable > 0 ? Math.min(1, Math.max(0, y / scrollable)) : 0;
+        progressRef.current.style.setProperty('--scroll-progress', String(pct));
+      }
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Pulse bag indicator whenever item count increases
+  useEffect(() => {
+    if (bagCount > prevBagCount.current) {
+      setBagBump(false);
+      const raf = window.requestAnimationFrame(() => setBagBump(true));
+      const timer = window.setTimeout(() => setBagBump(false), 420);
+      prevBagCount.current = bagCount;
+      return () => {
+        window.cancelAnimationFrame(raf);
+        window.clearTimeout(timer);
+      };
+    }
+    prevBagCount.current = bagCount;
+  }, [bagCount]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -39,7 +93,10 @@ export function Header() {
   }, [query]);
 
   const wishProducts = useMemo(
-    () => wishlist.map((s) => getProductBySlug(s)).filter((p): p is NonNullable<typeof p> => Boolean(p)),
+    () =>
+      wishlist
+        .map((s) => getProductBySlug(s))
+        .filter((p): p is NonNullable<typeof p> => Boolean(p)),
     [wishlist]
   );
 
@@ -53,7 +110,10 @@ export function Header() {
 
   return (
     <>
-      <header className="site-header">
+      <header
+        ref={headerRef}
+        className={`site-header ${scrolled ? 'is-scrolled' : ''}`}
+      >
         <div className="site-header__inner">
           {/* Mobile Left: Menu on Home, Back chevron on sub-pages */}
           <div className="site-header__left-mobile">
@@ -98,6 +158,8 @@ export function Header() {
                   to={link.to}
                   className="site-header__nav-link"
                   aria-current={active ? 'page' : undefined}
+                  onPointerEnter={() => prefetchRoute(link.to)}
+                  onFocus={() => prefetchRoute(link.to)}
                 >
                   {link.label}
                 </Link>
@@ -147,14 +209,18 @@ export function Header() {
                         to={`/product/${item.slug}`}
                         className="search-dropdown__item"
                         onMouseDown={(e) => e.preventDefault()}
+                        onPointerEnter={() => prefetchRoute(`/product/${item.slug}`)}
                         onClick={() => {
                           setSearchFocused(false);
                           setQuery('');
                         }}
                       >
                         <img
-                          src={item.cardImage}
+                          src={getThumbSrc(item.cardImage)}
                           alt={item.name}
+                          width={48}
+                          height={48}
+                          decoding="async"
                           className="search-dropdown__thumb"
                         />
                         <div style={{ minInlineSize: 0 }}>
@@ -192,7 +258,13 @@ export function Header() {
             </button>
 
             {/* Bag Link */}
-            <Link to="/bag" className="bag-btn" aria-label={`Shopping bag (${bagCount} items)`}>
+            <Link
+              to="/bag"
+              className={`bag-btn ${bagBump ? 'bag-btn--bump' : ''}`}
+              aria-label={`Shopping bag (${bagCount} items)`}
+              onPointerEnter={() => prefetchRoute('/bag')}
+              onFocus={() => prefetchRoute('/bag')}
+            >
               <span className="icon-btn" style={{ inlineSize: 24, blockSize: 24 }}>
                 <ShoppingBag size={20} strokeWidth={1.8} />
                 {bagCount > 0 && (
@@ -203,6 +275,9 @@ export function Header() {
             </Link>
           </div>
         </div>
+
+        {/* Scroll progress hairline */}
+        <div ref={progressRef} className="scroll-progress" aria-hidden="true" />
       </header>
 
       {/* Mobile Navigation Drawer */}
@@ -210,20 +285,24 @@ export function Header() {
         ref={drawerRef}
         className="nav-drawer"
         aria-label="Store navigation"
+        onCancel={(e) => {
+          e.preventDefault();
+          void closeDialogSmoothly(drawerRef.current);
+        }}
         onClick={(e) => {
-          if (e.target === drawerRef.current) drawerRef.current.close();
+          if (e.target === drawerRef.current) void closeDialogSmoothly(drawerRef.current);
         }}
       >
         <div className="nav-drawer__panel">
           <div className="nav-drawer__top">
-            <Link to="/" onClick={() => drawerRef.current?.close()}>
+            <Link to="/" onClick={() => void closeDialogSmoothly(drawerRef.current)}>
               <BrandMark variant="dark" size="sm" />
             </Link>
             <button
               type="button"
               className="icon-btn"
               aria-label="Close menu"
-              onClick={() => drawerRef.current?.close()}
+              onClick={() => void closeDialogSmoothly(drawerRef.current)}
               autoFocus
             >
               <X size={22} />
@@ -235,7 +314,7 @@ export function Header() {
                 key={link.to}
                 to={link.to}
                 className="nav-drawer__link"
-                onClick={() => drawerRef.current?.close()}
+                onClick={() => void closeDialogSmoothly(drawerRef.current)}
               >
                 <span>{link.label}</span>
                 <ChevronRight size={18} strokeWidth={1.8} />
@@ -247,22 +326,23 @@ export function Header() {
               type="button"
               style={{ textAlign: 'left', fontWeight: 600, color: '#111' }}
               onClick={() => {
-                drawerRef.current?.close();
-                wishDialogRef.current?.showModal();
+                void closeDialogSmoothly(drawerRef.current).then(() => {
+                  wishDialogRef.current?.showModal();
+                });
               }}
             >
               Wishlist ({wishlist.length})
             </button>
-            <Link to="/track-order" onClick={() => drawerRef.current?.close()}>
+            <Link to="/track-order" onClick={() => void closeDialogSmoothly(drawerRef.current)}>
               Track order
             </Link>
-            <Link to="/faqs" onClick={() => drawerRef.current?.close()}>
+            <Link to="/faqs" onClick={() => void closeDialogSmoothly(drawerRef.current)}>
               Returns &amp; FAQs
             </Link>
-            <Link to="/about" onClick={() => drawerRef.current?.close()}>
+            <Link to="/about" onClick={() => void closeDialogSmoothly(drawerRef.current)}>
               Our story
             </Link>
-            <Link to="/contact" onClick={() => drawerRef.current?.close()}>
+            <Link to="/contact" onClick={() => void closeDialogSmoothly(drawerRef.current)}>
               Support
             </Link>
           </div>
@@ -274,8 +354,13 @@ export function Header() {
         ref={searchDialogRef}
         className="sheet-dialog"
         aria-labelledby="mobile-search-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          void closeDialogSmoothly(searchDialogRef.current);
+        }}
         onClick={(e) => {
-          if (e.target === searchDialogRef.current) searchDialogRef.current.close();
+          if (e.target === searchDialogRef.current)
+            void closeDialogSmoothly(searchDialogRef.current);
         }}
       >
         <div className="sheet-dialog__header">
@@ -286,7 +371,7 @@ export function Header() {
             type="button"
             className="icon-btn"
             aria-label="Close search"
-            onClick={() => searchDialogRef.current?.close()}
+            onClick={() => void closeDialogSmoothly(searchDialogRef.current)}
           >
             <X size={20} />
           </button>
@@ -315,13 +400,16 @@ export function Header() {
                   to={`/product/${item.slug}`}
                   className="search-dropdown__item"
                   onClick={() => {
-                    searchDialogRef.current?.close();
+                    void closeDialogSmoothly(searchDialogRef.current);
                     setQuery('');
                   }}
                 >
                   <img
-                    src={item.cardImage}
+                    src={getThumbSrc(item.cardImage)}
                     alt={item.name}
+                    width={48}
+                    height={48}
+                    decoding="async"
                     className="search-dropdown__thumb"
                   />
                   <div>
@@ -342,8 +430,13 @@ export function Header() {
         ref={wishDialogRef}
         className="sheet-dialog"
         aria-labelledby="wishlist-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          void closeDialogSmoothly(wishDialogRef.current);
+        }}
         onClick={(e) => {
-          if (e.target === wishDialogRef.current) wishDialogRef.current.close();
+          if (e.target === wishDialogRef.current)
+            void closeDialogSmoothly(wishDialogRef.current);
         }}
       >
         <div className="sheet-dialog__header">
@@ -354,7 +447,7 @@ export function Header() {
             type="button"
             className="icon-btn"
             aria-label="Close wishlist"
-            onClick={() => wishDialogRef.current?.close()}
+            onClick={() => void closeDialogSmoothly(wishDialogRef.current)}
           >
             <X size={20} />
           </button>
@@ -380,11 +473,14 @@ export function Header() {
                 >
                   <Link
                     to={`/product/${p.slug}`}
-                    onClick={() => wishDialogRef.current?.close()}
+                    onClick={() => void closeDialogSmoothly(wishDialogRef.current)}
                   >
                     <img
-                      src={p.cardImage}
+                      src={getThumbSrc(p.cardImage)}
                       alt={p.name}
+                      width={68}
+                      height={68}
+                      decoding="async"
                       style={{
                         inlineSize: 68,
                         blockSize: 68,
@@ -397,7 +493,7 @@ export function Header() {
                     <Link
                       to={`/product/${p.slug}`}
                       style={{ fontSize: 14, fontWeight: 700 }}
-                      onClick={() => wishDialogRef.current?.close()}
+                      onClick={() => void closeDialogSmoothly(wishDialogRef.current)}
                     >
                       {p.name}
                     </Link>
@@ -417,7 +513,7 @@ export function Header() {
                       }}
                       onClick={() => {
                         addToBag({ productSlug: p.slug });
-                        wishDialogRef.current?.close();
+                        void closeDialogSmoothly(wishDialogRef.current);
                       }}
                     >
                       Add

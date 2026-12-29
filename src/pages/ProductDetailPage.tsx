@@ -4,6 +4,11 @@ import { Heart, Plus, X } from 'lucide-react';
 import { formatINR, getProductBySlug, PRODUCTS } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
+import { OptimizedImage } from '../components/OptimizedImage';
+import {
+  closeDialogSmoothly,
+  getActiveProductMorphSlug,
+} from '../lib/transitions';
 
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -12,6 +17,7 @@ export function ProductDetailPage() {
   const { addToBag, isWishlisted, toggleWishlist } = useStore();
 
   const [imgIdx, setImgIdx] = useState(0);
+  const [hasSwapped, setHasSwapped] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string | undefined>(
     product?.defaultColor
   );
@@ -23,16 +29,20 @@ export function ProductDetailPage() {
     null
   );
 
+  const isMorphTarget = Boolean(slug && getActiveProductMorphSlug() === slug);
   const touchStartX = useRef<number | null>(null);
   const sizeGuideRef = useRef<HTMLDialogElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     setImgIdx(0);
+    setHasSwapped(false);
     setSelectedColor(product?.defaultColor);
     setSelectedSize(product?.defaultSize);
     setPin('');
     setPinStatus(null);
     window.scrollTo({ top: 0 });
+    headingRef.current?.focus({ preventScroll: true });
   }, [slug, product?.defaultColor, product?.defaultSize]);
 
   if (!product) {
@@ -56,10 +66,17 @@ export function ProductDetailPage() {
 
   const related = PRODUCTS.filter((p) => p.slug !== product.slug).slice(0, 4);
 
+  const selectSlide = (nextIdx: number) => {
+    if (nextIdx !== imgIdx) {
+      setHasSwapped(true);
+      setImgIdx(nextIdx);
+    }
+  };
+
   const handleSelectSwatch = (label: string, swatchImg: string) => {
     setSelectedColor(label);
     const matchIdx = product.gallery.findIndex((g) => g.src === swatchImg);
-    if (matchIdx >= 0) setImgIdx(matchIdx);
+    if (matchIdx >= 0) selectSlide(matchIdx);
   };
 
   const handleCheckPin = (e: React.FormEvent) => {
@@ -90,6 +107,9 @@ export function ProductDetailPage() {
         <div>
           <div
             className="pdp__gallery"
+            style={
+              isMorphTarget ? { viewTransitionName: 'product-hero' } : undefined
+            }
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0].clientX;
             }}
@@ -97,29 +117,35 @@ export function ProductDetailPage() {
               if (touchStartX.current === null) return;
               const delta = e.changedTouches[0].clientX - touchStartX.current;
               if (Math.abs(delta) > 40) {
-                setImgIdx((prev) =>
+                selectSlide(
                   delta < 0
-                    ? (prev + 1) % product.gallery.length
-                    : (prev - 1 + product.gallery.length) % product.gallery.length
+                    ? (imgIdx + 1) % product.gallery.length
+                    : (imgIdx - 1 + product.gallery.length) % product.gallery.length
                 );
               }
               touchStartX.current = null;
             }}
           >
-            <img
+            <OptimizedImage
+              key={activeSlide.src + imgIdx}
               src={activeSlide.src}
               alt={activeSlide.alt}
+              sizes="(max-width: 899px) 100vw, 52vw"
               fetchPriority="high"
+              loading="eager"
+              decoding="sync"
               className={`pdp__gallery-img ${
                 activeSlide.objectPosition === 'top' ? 'pdp__gallery-img--top' : ''
-              }`}
+              } ${hasSwapped ? 'pdp__gallery-img--swap' : ''}`}
             />
 
             <button
               type="button"
               className="pdp__gallery-wish"
               aria-pressed={wished}
-              aria-label={wished ? `Remove ${product.name} from wishlist` : `Save ${product.name}`}
+              aria-label={
+                wished ? `Remove ${product.name} from wishlist` : `Save ${product.name}`
+              }
               onClick={() => toggleWishlist(product.slug)}
             >
               <Heart
@@ -139,7 +165,7 @@ export function ProductDetailPage() {
                 aria-selected={imgIdx === i}
                 aria-label={`View photo ${i + 1}`}
                 className={`pdp__dot ${imgIdx === i ? 'pdp__dot--active' : ''}`}
-                onClick={() => setImgIdx(i)}
+                onClick={() => selectSlide(i)}
               />
             ))}
           </div>
@@ -151,11 +177,15 @@ export function ProductDetailPage() {
                 type="button"
                 className={`pdp__thumb ${imgIdx === i ? 'pdp__thumb--active' : ''}`}
                 aria-label={`Select thumbnail ${i + 1}`}
-                onClick={() => setImgIdx(i)}
+                onClick={() => selectSlide(i)}
               >
-                <img
+                <OptimizedImage
                   src={g.src}
                   alt={g.alt}
+                  sizes="160px"
+                  thumbOnly
+                  loading="lazy"
+                  decoding="async"
                   style={{
                     objectPosition: g.objectPosition === 'top' ? 'center top' : 'center',
                   }}
@@ -173,7 +203,9 @@ export function ProductDetailPage() {
             <span>{product.breadcrumb[1]}</span>
           </nav>
 
-          <h1 className="pdp__title">{product.name}</h1>
+          <h1 ref={headingRef} tabIndex={-1} className="pdp__title">
+            {product.name}
+          </h1>
           <p className="pdp__price tabular">{formatINR(product.price)}</p>
           <p className="pdp__tax">Inclusive of taxes</p>
 
@@ -240,7 +272,7 @@ export function ProductDetailPage() {
             </div>
           )}
 
-          {/* PIN Delivery Check (matches Pulse Pro Earbuds reference!) */}
+          {/* PIN Delivery Check */}
           {!hasSizes && (
             <form className="pin-check" onSubmit={handleCheckPin}>
               <label htmlFor="pin-input" className="pin-check__label">
@@ -264,7 +296,9 @@ export function ProductDetailPage() {
               {pinStatus && (
                 <p
                   className="pin-check__msg"
-                  style={{ color: pinStatus.ok ? 'var(--color-success)' : 'var(--color-error)' }}
+                  style={{
+                    color: pinStatus.ok ? 'var(--color-success)' : 'var(--color-error)',
+                  }}
                 >
                   {pinStatus.text}
                 </p>
@@ -295,7 +329,15 @@ export function ProductDetailPage() {
               </summary>
               <div className="accordion__content">
                 <p style={{ marginBlockEnd: 10 }}>{product.description}</p>
-                <ul style={{ display: 'flex', flexDirection: 'column', gap: 6, listStyle: 'disc', paddingInlineStart: 18 }}>
+                <ul
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 6,
+                    listStyle: 'disc',
+                    paddingInlineStart: 18,
+                  }}
+                >
                   {product.detailsItems.map((line) => (
                     <li key={line}>{line}</li>
                   ))}
@@ -320,7 +362,11 @@ export function ProductDetailPage() {
           <div className="pdp__desktop-quick-buy">
             <button
               type="button"
-              style={{ textDecoration: 'underline', textUnderlineOffset: 3, fontWeight: 600 }}
+              style={{
+                textDecoration: 'underline',
+                textUnderlineOffset: 3,
+                fontWeight: 600,
+              }}
               onClick={() => {
                 handleAddToBag();
                 navigate('/bag');
@@ -332,17 +378,28 @@ export function ProductDetailPage() {
         </div>
       </div>
 
-      {/* Related products (visible below on desktop & mobile scroll) */}
-      <section className="section" style={{ marginBlockStart: 72 }} aria-labelledby="related-heading">
+      {/* Related products */}
+      <section
+        className="section deferred-section"
+        style={{ marginBlockStart: 72 }}
+        aria-labelledby="related-heading"
+      >
         <div className="container">
-          <div className="section__head">
+          <div className="section__head" data-reveal="">
             <h2 id="related-heading" className="section__title">
               You might also like
             </h2>
           </div>
           <div className="product-grid">
-            {related.map((p) => (
-              <ProductCard key={p.id} product={p} variant="grid" showQuickAdd />
+            {related.map((p, idx) => (
+              <ProductCard
+                key={p.id}
+                product={p}
+                variant="grid"
+                showQuickAdd
+                index={idx}
+                reveal
+              />
             ))}
           </div>
         </div>
@@ -365,8 +422,13 @@ export function ProductDetailPage() {
         ref={sizeGuideRef}
         className="sheet-dialog sheet-dialog--wide"
         aria-labelledby="size-guide-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          void closeDialogSmoothly(sizeGuideRef.current);
+        }}
         onClick={(e) => {
-          if (e.target === sizeGuideRef.current) sizeGuideRef.current.close();
+          if (e.target === sizeGuideRef.current)
+            void closeDialogSmoothly(sizeGuideRef.current);
         }}
       >
         <div className="sheet-dialog__header">
@@ -377,7 +439,7 @@ export function ProductDetailPage() {
             type="button"
             className="icon-btn"
             aria-label="Close size guide"
-            onClick={() => sizeGuideRef.current?.close()}
+            onClick={() => void closeDialogSmoothly(sizeGuideRef.current)}
           >
             <X size={20} />
           </button>
@@ -387,7 +449,14 @@ export function ProductDetailPage() {
             Measured flat in inches. Size down for a closer regular fit.
           </p>
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ inlineSize: '100%', borderCollapse: 'collapse', fontSize: 14, textAlign: 'left' }}>
+            <table
+              style={{
+                inlineSize: '100%',
+                borderCollapse: 'collapse',
+                fontSize: 14,
+                textAlign: 'left',
+              }}
+            >
               <thead>
                 <tr style={{ borderBlockEnd: '1.5px solid #0a0a0a' }}>
                   <th style={{ padding: '8px 6px' }}>Size</th>

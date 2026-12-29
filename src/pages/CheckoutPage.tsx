@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ShoppingBag } from 'lucide-react';
 import { formatINR, INDIAN_STATES } from '../data/catalog';
 import { OrderRecord, useStore } from '../context/StoreContext';
+import { getThumbSrc } from '../lib/media';
 
 export function CheckoutPage() {
   const {
@@ -31,7 +32,7 @@ export function CheckoutPage() {
       <main className="checkout-page">
         <div className="container" style={{ maxInlineSize: 600 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--color-success)', marginBlockEnd: 10 }}>
-            <CheckCircle2 size={28} strokeWidth={2} />
+            <CheckCircle2 size={28} strokeWidth={2} className="order-confirm-icon" />
             <span style={{ fontSize: 14, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Order placed
             </span>
@@ -123,7 +124,13 @@ export function CheckoutPage() {
             <div>
               {cart.map((item) => (
                 <div key={item.key} className="checkout-mini-item">
-                  <img src={item.image} alt={item.name} />
+                  <img
+                    src={getThumbSrc(item.image)}
+                    alt={item.name}
+                    width={54}
+                    height={54}
+                    decoding="async"
+                  />
                   <div style={{ minInlineSize: 0 }}>
                     <div style={{ fontSize: 14, fontWeight: 700 }}>{item.name}</div>
                     <div style={{ fontSize: 12, color: 'var(--color-muted)', marginBlockStart: 2 }}>

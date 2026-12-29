@@ -4,6 +4,8 @@ import { ArrowRight, Minus, Plus, Tag, X } from 'lucide-react';
 import { formatINR, PRODUCTS } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
+import { getThumbSrc } from '../lib/media';
+import { prefetchRoute } from '../lib/transitions';
 
 export function BagPage() {
   const navigate = useNavigate();
@@ -71,7 +73,14 @@ export function BagPage() {
               {cart.map((item) => (
                 <div key={item.key} className="bag-item">
                   <Link to={`/product/${item.productSlug}`}>
-                    <img src={item.image} alt={item.name} className="bag-item__img" />
+                    <img
+                      src={getThumbSrc(item.image)}
+                      alt={item.name}
+                      width={88}
+                      height={88}
+                      decoding="async"
+                      className="bag-item__img"
+                    />
                   </Link>
 
                   <div style={{ minInlineSize: 0 }}>
@@ -223,6 +232,8 @@ export function BagPage() {
               <button
                 type="button"
                 className="cta-btn cta-btn--orange"
+                onPointerEnter={() => prefetchRoute('/checkout')}
+                onFocus={() => prefetchRoute('/checkout')}
                 onClick={() => navigate('/checkout')}
               >
                 <span>Checkout</span>

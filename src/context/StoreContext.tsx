@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { COUPONS, getProductBySlug } from '../data/catalog';
+import { normalizeImagePath } from '../lib/media';
 
 export interface CartItem {
   key: string;
@@ -75,10 +76,25 @@ function loadState(): PersistedState {
     if (!raw) return { cart: [], wishlist: [], couponCode: null, orders: [] };
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
     return {
-      cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+      cart: Array.isArray(parsed.cart)
+        ? parsed.cart.map((item) => ({
+            ...item,
+            image: normalizeImagePath(item.image ?? ''),
+          }))
+        : [],
       wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
       couponCode: typeof parsed.couponCode === 'string' ? parsed.couponCode : null,
-      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      orders: Array.isArray(parsed.orders)
+        ? parsed.orders.map((order) => ({
+            ...order,
+            items: Array.isArray(order.items)
+              ? order.items.map((item) => ({
+                  ...item,
+                  image: normalizeImagePath(item.image ?? ''),
+                }))
+              : [],
+          }))
+        : [],
     };
   } catch {
     return { cart: [], wishlist: [], couponCode: null, orders: [] };
