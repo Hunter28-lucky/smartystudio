@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 
 const TICKER_ITEMS = [
-  'Drop 01 live now',
+  'Real stock drop live',
   '10% off with STYLO10',
   'Free delivery code: FREESHIP',
-  '240 GSM heavyweight cotton',
-  'Collector vinyl & mecha',
-  'Low-latency audio gear',
+  'Demon Slayer & Dragon Ball figures',
+  'Smartwatches & wireless audio',
+  'Creator wireless microphones',
   'Dispatch in 24–48 hrs',
 ];
 

@@ -6,6 +6,7 @@ export interface MediaEntry {
 }
 
 const MEDIA_META: Record<string, MediaEntry> = {
+  // Category & editorial banners
   'cat-anime': { w: 640, h: 716, smallW: 360, fullW: 640 },
   'cat-men': { w: 640, h: 685, smallW: 360, fullW: 640 },
   'cat-tech': { w: 640, h: 712, smallW: 360, fullW: 640 },
@@ -13,19 +14,37 @@ const MEDIA_META: Record<string, MediaEntry> = {
   'cat-women': { w: 640, h: 709, smallW: 360, fullW: 640 },
   'hero-drop-01': { w: 1596, h: 543, smallW: 960, fullW: 1596 },
   'hero-drop-01-mobile': { w: 820, h: 506, smallW: 480, fullW: 820 },
+  'promo-anime': { w: 1040, h: 339, smallW: 560, fullW: 1040 },
+  'promo-audio': { w: 1040, h: 348, smallW: 560, fullW: 1040 },
+
+  // Kept clothing & bags
   'prod-earbuds': { w: 840, h: 611, smallW: 420, fullW: 840 },
   'prod-earbuds-black': { w: 840, h: 611, smallW: 420, fullW: 840 },
   'prod-earbuds-desk': { w: 720, h: 720, smallW: 420, fullW: 720 },
-  'prod-kitsune-charm': { w: 760, h: 767, smallW: 420, fullW: 760 },
   'prod-manga-tote': { w: 760, h: 799, smallW: 420, fullW: 760 },
-  'prod-mecha': { w: 760, h: 799, smallW: 420, fullW: 760 },
   'prod-ronin-model': { w: 840, h: 778, smallW: 420, fullW: 840 },
   'prod-ronin-tee': { w: 760, h: 764, smallW: 420, fullW: 760 },
-  'prod-samurai-poster': { w: 760, h: 396, smallW: 420, fullW: 760 },
   'prod-silver-headphones': { w: 760, h: 420, smallW: 420, fullW: 760 },
   'prod-sling-bag': { w: 760, h: 633, smallW: 420, fullW: 760 },
-  'promo-anime': { w: 1040, h: 339, smallW: 560, fullW: 1040 },
-  'promo-audio': { w: 1040, h: 348, smallW: 560, fullW: 1040 },
+
+  // New real tech, audio, mics & watches
+  'tech-pro-buds': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'tech-neckband-red': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'tech-nirvana-blue': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'tech-watch-x': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'tech-series-11': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'tech-q8-mic': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'tech-f15-mic': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'watch-chronograph-black': { w: 840, h: 840, smallW: 420, fullW: 840 },
+
+  // New real anime figures
+  'fig-tanjiro-leap': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'fig-tanjiro-stand': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'fig-inosuke': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'fig-zenitsu': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'fig-nezuko': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'fig-goku-ui-aura': { w: 840, h: 840, smallW: 420, fullW: 840 },
+  'fig-gogeta-blue': { w: 840, h: 840, smallW: 420, fullW: 840 },
 };
 
 export interface ResolvedMedia {

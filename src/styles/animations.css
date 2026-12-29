@@ -49,10 +49,20 @@ html {
   background: rgb(255 255 255 / 0.94);
 }
 
-/* Give mobile hero headline crisp breathing room beside the strap */
+/* Give mobile hero headline crisp orange breathing room above the product row */
 @media (max-width: 767px) {
+  .hero__content {
+    justify-content: flex-start;
+    padding-block-start: 24px;
+    max-inline-size: 60%;
+  }
+
   .hero__title {
-    font-size: clamp(1.32rem, 0.72rem + 2.8vw, 1.95rem);
+    font-size: clamp(1.38rem, 0.72rem + 3.0vw, 1.95rem);
+  }
+
+  .hero__cta {
+    margin-block-start: 10px;
   }
 }
 
@@ -256,13 +266,11 @@ a:hover > .wordmark .wordmark__star,
 @keyframes hero-text-rise {
   from {
     opacity: 0;
-    transform: translateY(18px);
-    clip-path: inset(0 0 100% 0);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    clip-path: inset(0 0 0% 0);
   }
 }
 
@@ -317,15 +325,17 @@ a:hover > .wordmark .wordmark__star,
   }
 
   .hero__eyebrow {
-    animation: hero-cta-rise 460ms var(--ease-editorial) 40ms both;
+    animation: hero-cta-rise 360ms var(--ease-editorial) 20ms both;
   }
 
   .hero__title {
-    animation: hero-text-rise 600ms var(--ease-editorial) 90ms both;
+    line-height: 0.98;
+    padding-block-end: 0.08em;
+    animation: hero-text-rise 440ms var(--ease-editorial) 50ms both;
   }
 
   .hero__cta {
-    animation: hero-cta-rise 500ms var(--ease-editorial) 200ms both;
+    animation: hero-cta-rise 400ms var(--ease-editorial) 120ms both;
   }
 
   /* Subtle scroll-linked parallax drift on hero background */
