@@ -12,8 +12,6 @@ const MEDIA_META: Record<string, MediaEntry> = {
   'cat-tech': { w: 640, h: 712, smallW: 360, fullW: 640 },
   'cat-toys': { w: 640, h: 705, smallW: 360, fullW: 640 },
   'cat-women': { w: 640, h: 709, smallW: 360, fullW: 640 },
-  'hero-drop-01': { w: 1596, h: 543, smallW: 960, fullW: 1596 },
-  'hero-drop-01-mobile': { w: 820, h: 506, smallW: 480, fullW: 820 },
   'promo-anime': { w: 1040, h: 339, smallW: 560, fullW: 1040 },
   'promo-audio': { w: 1040, h: 348, smallW: 560, fullW: 1040 },
 

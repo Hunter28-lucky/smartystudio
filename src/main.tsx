@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/animations.css';
+import './styles/hero-redesign.css';
 import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(

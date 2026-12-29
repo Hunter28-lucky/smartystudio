@@ -128,7 +128,6 @@ export const PRODUCTS: Product[] = [
     gallery: [
       { src: '/images/tech-pro-buds.webp', alt: 'Pro Wireless Earbuds open glossy white charging case' },
       { src: '/images/prod-earbuds-desk.webp', alt: 'Pro Wireless Earbuds studio perspective' },
-      { src: '/images/hero-drop-01.webp', alt: 'Pro Wireless Earbuds in Drop 01 lineup' },
     ],
     defaultColor: 'Gloss White',
     isBestSeller: true,
@@ -158,7 +157,6 @@ export const PRODUCTS: Product[] = [
     cardImage: '/images/tech-watch-x.webp',
     gallery: [
       { src: '/images/tech-watch-x.webp', alt: 'Watch X AMOLED smartwatch with black silicone and rose-gold link bands' },
-      { src: '/images/hero-drop-01.webp', alt: 'Watch X featured in Drop 01 collection' },
     ],
     defaultColor: 'Black + Rose Gold',
     isBestSeller: true,
@@ -403,7 +401,6 @@ export const PRODUCTS: Product[] = [
     gallery: [
       { src: '/images/fig-tanjiro-leap.webp', alt: 'Tanjiro Kamado leaping action pose PVC figure on black stand' },
       { src: '/images/fig-tanjiro-stand.webp', alt: 'Companion Tanjiro standing pose edition' },
-      { src: '/images/hero-drop-01.webp', alt: 'Tanjiro featured in Drop 01 showcase' },
     ],
     defaultColor: 'Green / Black',
     isBestSeller: true,
@@ -459,7 +456,7 @@ export const PRODUCTS: Product[] = [
     cardImage: '/images/fig-tanjiro-stand.webp',
     gallery: [
       { src: '/images/fig-tanjiro-stand.webp', alt: 'Tanjiro Kamado standing upright with katana over shoulder' },
-      { src: '/images/hero-drop-01.webp', alt: 'Tanjiro featured on Drop 01 banner' },
+      { src: '/images/fig-tanjiro-leap.webp', alt: 'Companion Tanjiro leaping action edition' },
     ],
     defaultColor: 'Teal / Black',
     isNewIn: true,
@@ -764,7 +761,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     ctaLabel: 'Shop new in',
     ctaHref: '/new-in',
     theme: 'orange',
-    image: '/images/hero-drop-01.webp',
+    image: '/images/fig-tanjiro-leap.webp',
     hotspots: [
       {
         productSlug: 'pro-wireless-earbuds',

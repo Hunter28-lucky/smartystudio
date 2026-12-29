@@ -1,0 +1,544 @@
+/* ==========================================================================
+   SMARTY STYLO — Editorial Split-Grid Hero Showcase Redesign
+   Fills the hero frame with layered campaign depth, giant outline typography,
+   real high-res studio product cards, and zero dead space or banding.
+   ========================================================================== */
+
+.hero-stage {
+  position: relative;
+  inline-size: 100%;
+  overflow: clip;
+  background:
+    radial-gradient(62% 85% at 78% 48%, rgb(255 150 92 / 0.42), transparent 72%),
+    linear-gradient(125deg, #ff6c29 0%, #fd570f 52%, #e84400 100%);
+  color: var(--color-ink);
+  transition: background 420ms var(--ease-editorial);
+}
+
+.hero-stage--blue {
+  background:
+    radial-gradient(62% 85% at 78% 48%, rgb(255 255 255 / 0.55), transparent 72%),
+    linear-gradient(125deg, #c9e2ef 0%, #b5d4e5 55%, #9ec4da 100%);
+}
+
+.hero-stage--cream {
+  background:
+    radial-gradient(62% 85% at 78% 48%, rgb(255 255 255 / 0.65), transparent 72%),
+    linear-gradient(125deg, #fdf5e8 0%, #f7e6ce 58%, #f0d7b5 100%);
+}
+
+/* Subtle architectural editorial dot matrix overlay */
+.hero-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(10 10 10 / 0.095) 1px, transparent 1px);
+  background-size: 20px 20px;
+  mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.55) 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.55) 55%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Oversized editorial outline watermark spanning the stage */
+.hero-stage__watermark {
+  position: absolute;
+  inset-inline-start: -0.04em;
+  inset-block-end: -0.14em;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(6.5rem, 19vw, 17.5rem);
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(10 10 10 / 0.085);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes watermark-drift {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(-48px);
+      }
+    }
+
+    .hero-stage {
+      view-timeline: --hero-stage-tl block;
+    }
+
+    .hero-stage__watermark {
+      animation: watermark-drift linear both;
+      animation-timeline: --hero-stage-tl;
+      animation-range: exit-crossing 0% exit 100%;
+    }
+  }
+}
+
+.hero-stage__inner {
+  position: relative;
+  z-index: 2;
+  max-inline-size: var(--max-width);
+  margin-inline: auto;
+  padding: 20px var(--gutter-mobile) 22px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .hero-stage__inner {
+    padding: 28px var(--gutter-desktop) 30px;
+    grid-template-columns: minmax(300px, 0.88fr) minmax(0, 1.12fr);
+    gap: clamp(24px, 3.4vw, 52px);
+    min-block-size: clamp(460px, 38vw, 560px);
+  }
+}
+
+/* ==========================================================================
+   LEFT EDITORIAL COPY COLUMN
+   ========================================================================== */
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+
+.hero-copy__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  background: var(--color-ink);
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-block-end: 14px;
+}
+
+.hero-copy__dot {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: var(--radius-round);
+  background: var(--color-orange-hero);
+  flex-shrink: 0;
+}
+
+@keyframes live-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy__dot {
+    animation: live-dot-pulse 1.8s ease-in-out infinite;
+  }
+}
+
+.hero-copy__title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.55rem, 1.5rem + 4.1vw, 5.15rem);
+  line-height: 0.94;
+  letter-spacing: -0.048em;
+  color: var(--color-ink);
+  padding-block-end: 0.06em;
+  white-space: pre-line;
+}
+
+.hero-copy__sub {
+  margin-block-start: 12px;
+  max-inline-size: 40ch;
+  font-size: clamp(13.5px, 1.05vw, 15.5px);
+  font-weight: 500;
+  line-height: 1.48;
+  color: rgb(10 10 10 / 0.84);
+}
+
+.hero-copy__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-block-start: 20px;
+}
+
+.hero-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  block-size: 44px;
+  padding-inline: 22px;
+  background: var(--color-ink);
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  position: relative;
+  overflow: clip;
+  transition: transform 160ms var(--ease-out), background-color 180ms ease;
+}
+
+.hero-btn-primary:hover {
+  background: #1d1d1d;
+}
+
+.hero-btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgb(255 255 255 / 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-btn-primary:hover::after {
+    transform: translateX(120%);
+    transition: transform 620ms var(--ease-editorial);
+  }
+}
+
+.hero-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  block-size: 44px;
+  padding-inline: 18px;
+  border: 1.5px solid var(--color-ink);
+  background: rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(6px);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out);
+}
+
+.hero-btn-secondary:hover {
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+.hero-btn-primary:active,
+.hero-btn-secondary:active {
+  transform: scale(0.975);
+}
+
+.hero-btn-primary svg,
+.hero-btn-secondary svg {
+  transition: transform 220ms var(--ease-editorial);
+}
+
+.hero-btn-primary:hover svg,
+.hero-btn-secondary:hover svg {
+  transform: translate(2.5px, -2.5px);
+}
+
+/* Inline slide controls + metadata rail at bottom of left column */
+.hero-copy__foot {
+  inline-size: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-block-start: 22px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid rgb(10 10 10 / 0.16);
+}
+
+.hero-stats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgb(10 10 10 / 0.85);
+}
+
+.hero-stats strong {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 14px;
+  color: var(--color-ink);
+  margin-inline-end: 4px;
+}
+
+.hero-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-controls__counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-ink);
+  color: var(--color-white);
+  padding-inline: 10px;
+  block-size: 32px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.hero-controls__btn {
+  inline-size: 32px;
+  block-size: 32px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(10 10 10 / 0.14);
+  transition: background-color 160ms ease, color 160ms ease, transform 140ms ease;
+}
+
+.hero-controls__btn:hover {
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+.hero-controls__btn:active {
+  transform: scale(0.92);
+}
+
+/* ==========================================================================
+   RIGHT EDITORIAL 3-CARD PRODUCT SHOWCASE BENTO
+   ========================================================================== */
+.hero-bento {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  block-size: 290px;
+  min-inline-size: 0;
+}
+
+@media (min-width: 768px) {
+  .hero-bento {
+    gap: 12px;
+    block-size: clamp(390px, 32vw, 480px);
+  }
+}
+
+.hero-bento__card {
+  position: relative;
+  display: block;
+  min-block-size: 0;
+  min-inline-size: 0;
+  background: var(--color-surface-card);
+  border: 1.5px solid rgb(10 10 10 / 0.9);
+  overflow: clip;
+  box-shadow: 6px 6px 0 rgb(10 10 10 / 0.9);
+  transition: transform 280ms var(--ease-editorial), box-shadow 280ms var(--ease-editorial);
+}
+
+.hero-bento__card--lead {
+  grid-row: 1 / span 2;
+}
+
+.hero-bento__card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 9px 9px 0 rgb(10 10 10 / 0.95);
+}
+
+.hero-bento__card > picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.hero-bento__img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  transition: transform 560ms var(--ease-editorial);
+}
+
+.hero-bento__card:hover .hero-bento__img {
+  transform: scale(1.06);
+}
+
+/* Rich bottom scrim solely for crisp label legibility on light/metallic shots */
+.hero-bento__card::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 46%;
+  background: linear-gradient(
+    to top,
+    rgb(10 10 10 / 0.8) 0%,
+    rgb(10 10 10 / 0.36) 52%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-bento__idx {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 2;
+  padding: 2px 7px;
+  background: var(--color-ink);
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-bento__meta {
+  position: absolute;
+  inset-inline: 10px;
+  inset-block-end: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--color-white);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
+}
+
+.hero-bento__label {
+  font-family: var(--font-display);
+  font-size: clamp(11.5px, 1vw, 15px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.hero-bento__price {
+  display: block;
+  font-size: clamp(11px, 0.9vw, 13px);
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.88);
+  margin-block-start: 2px;
+}
+
+.hero-bento__arrow {
+  flex-shrink: 0;
+  inline-size: 26px;
+  block-size: 26px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 240ms var(--ease-editorial), background-color 180ms ease, color 180ms ease;
+}
+
+.hero-bento__card:hover .hero-bento__arrow {
+  background: var(--color-orange-hero);
+  color: var(--color-black);
+  transform: translate(2px, -2px);
+}
+
+/* On compact mobile hide the secondary stats text so controls sit clean */
+@media (max-width: 767px) {
+  .hero-stats {
+    display: none;
+  }
+
+  .hero-copy__foot {
+    margin-block-start: 14px;
+    padding-block-start: 12px;
+    justify-content: space-between;
+  }
+
+  .hero-bento__card {
+    box-shadow: 4px 4px 0 rgb(10 10 10 / 0.9);
+  }
+
+  .hero-bento__meta {
+    inset-inline: 7px;
+    inset-block-end: 7px;
+  }
+
+  .hero-bento__card:not(.hero-bento__card--lead) .hero-bento__label {
+    font-size: 10.5px;
+    padding-inline-end: 2px;
+  }
+
+  .hero-bento__arrow {
+    display: none;
+  }
+
+  .hero-copy__sub {
+    font-size: 13px;
+    margin-block-start: 8px;
+  }
+
+  .hero-copy__actions {
+    margin-block-start: 14px;
+  }
+}
+
+/* Clean entrance animations for slides (never hides LCP image at opacity:0!) */
+@keyframes hero-card-settle {
+  from {
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hero-copy-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy--anim {
+    animation: hero-copy-enter 420ms var(--ease-editorial) both;
+  }
+
+  .hero-bento__card {
+    animation: hero-card-settle 500ms var(--ease-editorial) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+}
